@@ -17,7 +17,8 @@
     "prefsPrefix": "extensions.zotero.margincomments"
   },
   "scripts": {
-    "build": "powershell -ExecutionPolicy Bypass -File scripts/build-versioned.ps1",
+    "build": "pnpm build:xpi",
+    "build:xpi": "node scripts/build-versioned.mjs",
     "test": "vitest run",
     "stress": "vitest run --config vitest.stress.config.ts",
     "typecheck": "tsc --noEmit",

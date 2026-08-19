@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/XiaoDuComrade/zotero-margin-comments">
-    <img src="https://img.shields.io/badge/Zotero-9.0.x-CC2936?style=flat-square&logo=zotero&logoColor=white" alt="Zotero 9.0.x">
+    <img src="https://img.shields.io/badge/Zotero-9%E2%80%9310-CC2936?style=flat-square&logo=zotero&logoColor=white" alt="Zotero 9–10">
   </a>
   <img src="https://img.shields.io/badge/version-0.8.6-4A78C2?style=flat-square" alt="Version 0.8.6">
   <img src="https://img.shields.io/badge/TypeScript-5.8-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 5.8">
@@ -90,11 +90,11 @@ PDF 原批注  ─────  引线  ─────  页边评论卡片
 打开 **Zotero → 编辑 → 设置 → 页边批注**：
 
 - 选择需要显示的批注类型：高亮、下划线、便签、文字、图片与区域。
-- 开启或关闭 **缩小便签图标**，将 PDF 页面原生便签图标缩小到 14px。
+- 开启或关闭 **缩小便签图标**，将 PDF 页面原生便签图标缩小到 14px（仅 Zotero 9；10 上该选项自动禁用并置灰）。
 - 设置会持久保存，并立即应用到所有已打开的 PDF。
 
 > [!WARNING]
-> “缩小便签图标”依赖 Zotero 9.0.x Reader 的内部 Canvas 实现。若 Zotero 更新后出现图标、点选范围或引线异常，请先关闭该选项。
+> “缩小便签图标”依赖 Zotero 9.0.x Reader 的内部 Canvas 实现。若 Zotero 更新后出现图标、点选范围或引线异常，请先关闭该选项。Zotero 10 已重构 PDF 注释渲染架构，此功能在 10 上不可用，相关设置已自动禁用。
 
 ## 安装
 
@@ -124,29 +124,30 @@ PDF 原批注  ─────  引线  ─────  页边评论卡片
 
 | 项目 | 当前支持情况 |
 | --- | --- |
-| Zotero | `9.0.x` |
-| 已验证版本 | `9.0.6` |
+| Zotero | `9.x` – `10.x` |
+| 已验证版本 | `9.0.6` / `10.0` |
 | 文档类型 | PDF |
 | 界面 | 浅色 / 深色 |
 | 数据存储 | Zotero 原批注 |
 
 > [!IMPORTANT]
-> 工具栏和右键菜单使用 Zotero Reader 插件事件；页内坐标、Canvas 便签图标和命中区域涉及 Reader 内部实现。Zotero 大版本更新后可能需要重新适配。
+> 工具栏和右键菜单使用 Zotero Reader 插件事件；页内坐标、Canvas 便签图标和命中区域涉及 Reader 内部实现。Zotero 大版本更新后可能需要重新适配。Zotero 10 已重构 PDF 注释渲染架构，「缩小便签图标」在 10 上自动禁用（设置面板置灰并标注）。
 
 ## 开发与构建
 
-需要 Node.js、Corepack 和 pnpm：
+需要 Node.js (≥ 20.11)、Corepack 和 pnpm：
 
-```powershell
+```bash
 corepack pnpm install
 corepack pnpm run typecheck
 corepack pnpm test
 corepack pnpm run stress
 corepack pnpm run build
-corepack pnpm run verify:xpi
 ```
 
-构建结果位于 `build/margin-comments-0.8.6.xpi`，同时会归档到 `releases/`。构建脚本不会删除历史版本。
+> Windows 同时保留了 PowerShell 版构建脚本 `scripts/build-versioned.ps1` 与校验脚本 `scripts/verify-xpi.ps1`。
+
+构建结果位于 `build/margin-comments-<version>.xpi`，同时会归档到 `releases/`。构建脚本不会删除历史版本。
 
 - [人工验收清单](./docs/manual-smoke-test.md)
 - [性能与压力测试](./docs/performance.md)

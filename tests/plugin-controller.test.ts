@@ -86,4 +86,47 @@ describe("PluginController annotation type settings", () => {
     );
     expect(session.setCompactNoteIcons).toHaveBeenLastCalledWith(true);
   });
+
+  it("forces compact note icons off and disables the setting on Zotero 10", async () => {
+    vi.stubGlobal("Zotero", {
+      version: "10.0",
+      Prefs: {
+        get: vi.fn(() => true),
+        set: vi.fn(),
+      },
+      PreferencePanes: {
+        register: vi.fn().mockResolvedValue("margin-comments-preferences"),
+        unregister: vi.fn(),
+      },
+      Reader: { _readers: [] },
+      logError: vi.fn(),
+    });
+
+    const controller = new PluginController() as any;
+    await controller.registerPreferencePane();
+
+    const pane = document.createElement("section");
+    pane.id = "zotero-prefpane-margincomments";
+    const label = document.createElement("label");
+    const compactNoteIcons = document.createElement("input");
+    compactNoteIcons.type = "checkbox";
+    compactNoteIcons.dataset.zmcSetting = "compact-note-icons";
+    const note = document.createElement("small");
+    note.dataset.zmcNote = "compact-note-icons";
+    label.append(compactNoteIcons, note);
+    pane.append(label);
+    document.body.append(pane);
+    controller.registerPreferencePaneWindow(window);
+
+    expect(compactNoteIcons.disabled).toBe(true);
+    expect(compactNoteIcons.checked).toBe(false);
+    expect(note.hidden).toBe(false);
+
+    controller.setCompactNoteIcons(true);
+    expect((Zotero as any).Prefs.set).not.toHaveBeenCalledWith(
+      "extensions.zotero.margincomments.compactNoteIcons",
+      true,
+      true,
+    );
+  });
 });

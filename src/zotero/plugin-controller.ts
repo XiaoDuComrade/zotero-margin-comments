@@ -137,7 +137,7 @@ export class PluginController {
       COMPACT_NOTE_SETTING_SELECTOR,
     );
     if (compactNoteCheckbox) {
-      compactNoteCheckbox.checked = this.compactNoteIcons;
+      this.syncCompactNoteSetting(compactNoteCheckbox);
       if (compactNoteCheckbox.dataset.zmcBound !== "true") {
         compactNoteCheckbox.dataset.zmcBound = "true";
         compactNoteCheckbox.addEventListener("change", () => {
@@ -213,7 +213,33 @@ export class PluginController {
     return result;
   }
 
+  /**
+   * Zotero 10 检测。
+   *
+   * 主判定依据 `Zotero.version`（如 "10.0" / "9.0.6"）：major >= 10 即为 10。
+   * 兜底特征检测：Zotero 10 删除了 PDF.js `Renderer` 类（grep=0），若页面
+   * 渲染器对象存在但不再提供 `_drawNote`，视为新架构。9.x 上 `_drawNote`
+   * 一定存在，因此不会误判。
+   */
+  private isZotero10(): boolean {
+    const version = String((Zotero as any).version ?? "");
+    const major = Number.parseInt(version.split(".")[0] ?? "", 10);
+    if (Number.isFinite(major)) {
+      if (major >= 10) return true;
+      if (major >= 1) return false;
+    }
+    const readers = (Zotero as any).Reader?._readers;
+    if (!Array.isArray(readers)) return false;
+    for (const reader of readers) {
+      const page = reader?._internalReader?._primaryView?._pages?.[0];
+      const renderer = page?._pageRenderer;
+      if (renderer && typeof renderer._drawNote !== "function") return true;
+    }
+    return false;
+  }
+
   private readCompactNoteIconsPreference(): boolean {
+    if (this.isZotero10()) return false;
     try {
       const value = (Zotero.Prefs as any).get(
         `${config.prefsPrefix}.compactNoteIcons`,
@@ -247,6 +273,9 @@ export class PluginController {
   }
 
   private setCompactNoteIcons(enabled: boolean): void {
+    // Zotero 10 移除 Renderer#_drawNote（PDF 渲染架构重构）：缩小便签图标
+    // 补丁不再适用，拒绝启用（不写偏好、不同步面板），9 上保持原功能。
+    if (this.isZotero10()) return;
     this.compactNoteIcons = enabled;
     try {
       (Zotero.Prefs as any).set(
@@ -345,8 +374,18 @@ export class PluginController {
       const compactNoteCheckbox = root.querySelector<HTMLInputElement>(
         COMPACT_NOTE_SETTING_SELECTOR,
       );
-      if (compactNoteCheckbox) compactNoteCheckbox.checked = this.compactNoteIcons;
+      if (compactNoteCheckbox) this.syncCompactNoteSetting(compactNoteCheckbox);
     }
+  }
+
+  private syncCompactNoteSetting(checkbox: HTMLInputElement): void {
+    const unsupported = this.isZotero10();
+    checkbox.disabled = unsupported;
+    checkbox.checked = unsupported ? false : this.compactNoteIcons;
+    const note = checkbox
+      .closest("label")
+      ?.querySelector<HTMLElement>("[data-zmc-note]");
+    if (note) note.hidden = !unsupported;
   }
 
   private installFallbackToolbarButton(reader: any): void {
